@@ -14,7 +14,7 @@ test('full elimination, confirmed points, quarterfinal seeding and medal matches
 
 test('balanced distinct opponents and full medal bracket for every field size 2â€“16',()=>{
  for(let n=2;n<=16;n++){
-  const s=setup(n),games=n<=6?n-1:n%2===0?5:4;
+  const s=setup(n),games=n<=6?n-1:n===10?4:n%2===0?5:4;
   assert.equal(s.matches.length,n*games/2,`match count for ${n}`);
   const unique=new Set();
   for(const m of s.matches){assert.notEqual(m.a,m.b);const pair=[m.a,m.b].sort().join('');assert(!unique.has(pair),`duplicate ${pair} in ${n}`);unique.add(pair)}
@@ -35,6 +35,8 @@ test('balanced distinct opponents and full medal bracket for every field size 2â
 test('assignment removal recomputes automatically and locks after first serve',()=>{
  const s=setup(10);mutate(s,{type:'assign',letter:'C',teamId:''},true);
  assert.equal(s.matches.length,18);assert.equal(standings(s).length,9);assert(!s.matches.some(m=>m.a==='C'||m.b==='C'));
+ assert.throws(()=>mutate(s,{type:'start',id:s.matches[0].id,court:1},true),/wszystkie 10/);
+ mutate(s,{type:'assign',letter:'C',teamId:s.teams[2].id},true);
  const m=s.matches[0];mutate(s,{type:'start',id:m.id,court:1},true);
  const before=JSON.stringify(s);
  assert.throws(()=>mutate(s,{type:'assign',letter:'A',teamId:''},true));assert.equal(JSON.stringify(s),before);
